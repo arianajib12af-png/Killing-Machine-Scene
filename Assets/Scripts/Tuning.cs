@@ -8,5 +8,10 @@ namespace LanternHollow
         public const float MoveSpeed = 2.2f;   // units per second
         public const float Gravity = 18f;      // units per second, per second
         public const float JumpSpeed = 5.88f;  // units per second, upwards
+
+        public const float PlatformWidth = 1.28f;   // units
+        public const float PlatformHeight = 0.16f;  // units
+        public static readonly float[] PlatformTops = { 0.8f, 1.5f, 0.8f };   // top surface Y
+        public static readonly float[] PlatformLefts = { 3.0f, 5.2f, 7.4f };  // left edge X
     }
 }
