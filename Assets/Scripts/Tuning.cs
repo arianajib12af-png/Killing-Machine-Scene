@@ -23,5 +23,9 @@ namespace LanternHollow
         // Killing Machine (top-down arena) - cybernetic zombie enemy
         public const float EnemySpeed = 3.5f;       // units per second
         public const int EnemyDamage = 20;          // hit points per contact
+        public const float SurvivalDuration = 120f; // seconds
+        public const int EnemyMaxHealth = 40;       // hit points
+        public const int BulletDamage = 20;         // hit points per bullet
+        public const float EnemySpawnInterval = 3f; // seconds between spawns
     }
 }

@@ -21,11 +21,17 @@ namespace LanternHollow
         private float fireCooldown;
 
         public int MaxHealth => Tuning.PlayerMaxHealth;
-        public int CurrentHealth { get; private set; }
+        public int CurrentHealth { get; set; }
 
         public void TakeDamage(int amount)
         {
             CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
+        }
+
+        public void Reset()
+        {
+            CurrentHealth = MaxHealth;
+            transform.position = Vector3.zero;
         }
 
         private void Awake()
@@ -42,10 +48,10 @@ namespace LanternHollow
             {
                 spriteRenderer.sprite = playerSprite;
             }
-            else
-            {
-                spriteRenderer.sprite = CreateWhiteSprite();
-            }
+            // Otherwise keep the sprite already assigned on the SpriteRenderer in the scene.
+
+            var collider = gameObject.AddComponent<BoxCollider2D>();
+            collider.isTrigger = true;
         }
 
         private void Update()
