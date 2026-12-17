@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace LanternHollow
 {
-    // Cybernetic zombie enemy for the Killing Machine arena.
-    // Chases the player's position every frame at Tuning.EnemySpeed and deals
-    // Tuning.EnemyDamage on contact with the player. All movement is scaled by
-    // Time.deltaTime. ChaseTowards is public so EditMode tests can drive the
-    // movement directly without entering Play Mode.
     public class EnemyAI2D : MonoBehaviour
     {
         public float EnemySpeed => Tuning.EnemySpeed;
@@ -25,8 +20,6 @@ namespace LanternHollow
         {
             CurrentHealth = EnemyMaxHealth;
 
-            // Only add components if they aren't already present (GameManager may
-            // have added them when spawning the enemy).
             var collider = GetComponent<CircleCollider2D>();
             if (collider == null)
             {
@@ -64,7 +57,6 @@ namespace LanternHollow
             ChaseTowards(target.position, Time.deltaTime);
         }
 
-        // Moves toward targetPosition at Tuning.EnemySpeed, scaled by dt.
         public void ChaseTowards(Vector2 targetPosition, float dt)
         {
             Vector2 current = (Vector2)transform.position;
@@ -92,6 +84,7 @@ namespace LanternHollow
             CurrentHealth -= amount;
             if (CurrentHealth <= 0)
             {
+                SoundManager.Instance?.PlayZombieDeath();
                 Destroy(gameObject);
             }
         }

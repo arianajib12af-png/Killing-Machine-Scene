@@ -55,7 +55,6 @@ namespace LanternHollow
                 spriteRenderer.sprite = playerSprite;
             }
 
-            // Solid collider so player cannot walk through crates
             var collider = GetComponent<BoxCollider2D>();
             if (collider == null)
             {
@@ -63,7 +62,6 @@ namespace LanternHollow
             }
             collider.isTrigger = false;
 
-            // Dynamic Rigidbody2D with zero gravity for proper 2D top-down collision
             rb = GetComponent<Rigidbody2D>();
             if (rb == null)
             {
@@ -146,6 +144,14 @@ namespace LanternHollow
 
             fireCooldown = isRapidFire ? Tuning.FireRate / Tuning.RapidFireMultiplier : Tuning.FireRate;
             SpawnBullet(aimDirection);
+
+            if (SoundManager.Instance != null)
+            {
+                if (isRapidFire)
+                    SoundManager.Instance.PlayRapidShot();
+                else
+                    SoundManager.Instance.PlaySingleShot();
+            }
         }
 
         private void SpawnBullet(Vector2 direction)

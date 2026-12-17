@@ -25,6 +25,11 @@ namespace LanternHollow
         {
             Instance = this;
 
+            if (SoundManager.Instance == null)
+            {
+                gameObject.AddComponent<SoundManager>();
+            }
+
             if (player == null)
             {
                 player = FindObjectOfType<PlayerController2D>();
@@ -67,6 +72,7 @@ namespace LanternHollow
             else if (player != null && player.CurrentHealth <= 0)
             {
                 gameOver = true;
+                SoundManager.Instance?.PlayPlayerDeath();
             }
         }
 
@@ -126,6 +132,8 @@ namespace LanternHollow
 
             var ai = go.AddComponent<EnemyAI2D>();
             ai.SetTarget(player?.transform);
+
+            SoundManager.Instance?.PlayZombieSpawn();
         }
 
         private Sprite GetFallbackEnemySprite()
