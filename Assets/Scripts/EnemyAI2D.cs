@@ -25,10 +25,20 @@ namespace LanternHollow
         {
             CurrentHealth = EnemyMaxHealth;
 
-            var collider = gameObject.AddComponent<CircleCollider2D>();
+            // Only add components if they aren't already present (GameManager may
+            // have added them when spawning the enemy).
+            var collider = GetComponent<CircleCollider2D>();
+            if (collider == null)
+            {
+                collider = gameObject.AddComponent<CircleCollider2D>();
+            }
             collider.isTrigger = true;
 
-            var rigidbody = gameObject.AddComponent<Rigidbody2D>();
+            var rigidbody = GetComponent<Rigidbody2D>();
+            if (rigidbody == null)
+            {
+                rigidbody = gameObject.AddComponent<Rigidbody2D>();
+            }
             rigidbody.bodyType = RigidbodyType2D.Kinematic;
         }
 

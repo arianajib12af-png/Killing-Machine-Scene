@@ -27,5 +27,9 @@ namespace LanternHollow
         public const int EnemyMaxHealth = 40;       // hit points
         public const int BulletDamage = 20;         // hit points per bullet
         public const float EnemySpawnInterval = 3f; // seconds between spawns
+
+        // Killing Machine (top-down arena) - automatic weapon mode switching
+        public const float WeaponSwitchInterval = 30f;   // seconds between weapon mode toggles
+        public const float RapidFireMultiplier = 2f;     // rapid fire shoots twice as fast
     }
 }

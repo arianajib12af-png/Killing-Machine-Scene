@@ -37,7 +37,7 @@ namespace LanternHollow.Tests
 
             gm.Restart();
 
-            var enemies = Object.FindObjectsByType<EnemyAI2D>(FindObjectsSortMode.None);
+            var enemies = UnityEngine.Object.FindObjectsByType<EnemyAI2D>(UnityEngine.FindObjectsSortMode.None);
             Assert.That(enemies.Length, Is.EqualTo(2));
         }
     }

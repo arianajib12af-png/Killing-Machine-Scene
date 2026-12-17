@@ -3,8 +3,6 @@ using UnityEngine.UI;
 
 namespace LanternHollow
 {
-    // Drives the Killing Machine survival loop: countdown timer, player health
-    // display, periodic enemy spawning, win/lose states, and restart on R.
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -31,25 +29,25 @@ namespace LanternHollow
             {
                 player = FindObjectOfType<PlayerController2D>();
             }
-
-            EnsureUI();
         }
 
         private void Start()
         {
             timer = Tuning.SurvivalDuration;
             spawnTimer = Tuning.EnemySpawnInterval;
-            UpdateUI();
         }
 
         private void Update()
         {
+            // Allow pressing R at any time to restart cleanly
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                Restart();
+                return;
+            }
+
             if (gameOver || gameWon)
             {
-                if (Input.GetKeyDown(KeyCode.R))
-                {
-                    Restart();
-                }
                 return;
             }
 
@@ -66,15 +64,11 @@ namespace LanternHollow
             {
                 timer = 0f;
                 gameWon = true;
-                ShowStatus("YOU WIN");
             }
             else if (player != null && player.CurrentHealth <= 0)
             {
                 gameOver = true;
-                ShowStatus("GAME OVER");
             }
-
-            UpdateUI();
         }
 
         public void Restart()
@@ -90,7 +84,14 @@ namespace LanternHollow
             var enemies = FindObjectsOfType<EnemyAI2D>();
             foreach (var enemy in enemies)
             {
-                Destroy(enemy.gameObject);
+                if (Application.isPlaying)
+                {
+                    Destroy(enemy.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(enemy.gameObject);
+                }
             }
 
             SpawnEnemy(new Vector2(-4f, -2f));
@@ -98,12 +99,6 @@ namespace LanternHollow
 
             gameOver = false;
             gameWon = false;
-            if (statusText != null)
-            {
-                statusText.gameObject.SetActive(false);
-            }
-
-            UpdateUI();
         }
 
         private void SpawnEnemy(Vector2 position)
@@ -113,7 +108,7 @@ namespace LanternHollow
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = enemySprite ?? GetFallbackEnemySprite();
-            sr.sortingOrder = 10;
+            sr.sortingOrder = 5;
 
             var collider = go.AddComponent<CircleCollider2D>();
             collider.isTrigger = true;
@@ -146,69 +141,39 @@ namespace LanternHollow
             return new Vector2(Mathf.Cos(angle) * dist, Mathf.Sin(angle) * dist);
         }
 
-        private void EnsureUI()
+        private void OnGUI()
         {
-            var canvasGo = new GameObject("UICanvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
+            // Dark background box for clear readability
+            GUI.Box(new Rect(15f, 15f, 340f, 115f), "");
 
-            if (timerText == null)
+            GUIStyle labelStyle = new GUIStyle(GUI.skin.label);
+            labelStyle.fontSize = 22;
+            labelStyle.fontStyle = FontStyle.Bold;
+
+            labelStyle.normal.textColor = Color.white;
+            GUI.Label(new Rect(25f, 22f, 320f, 30f), $"Time Left: {Mathf.CeilToInt(timer)}s", labelStyle);
+
+            labelStyle.normal.textColor = Color.cyan;
+            int currentHp = player != null ? player.CurrentHealth : 0;
+            int maxHp = player != null ? player.MaxHealth : 100;
+            GUI.Label(new Rect(25f, 55f, 320f, 30f), $"Health: {currentHp}/{maxHp}", labelStyle);
+
+            bool rapid = player != null && player.IsRapidFire;
+            labelStyle.normal.textColor = rapid ? Color.green : Color.yellow;
+            string weaponMode = rapid ? "Weapon: Rapid Fire" : "Weapon: Single Shot";
+            GUI.Label(new Rect(25f, 88f, 320f, 30f), weaponMode, labelStyle);
+
+            if (gameOver || gameWon)
             {
-                timerText = CreateUIText(canvasGo.transform, "TimerText", new Vector2(0f, 0.45f), TextAnchor.MiddleCenter, 24);
-            }
-            if (healthText == null)
-            {
-                healthText = CreateUIText(canvasGo.transform, "HealthText", new Vector2(-0.45f, 0.4f), TextAnchor.MiddleLeft, 24);
-            }
-            if (statusText == null)
-            {
-                statusText = CreateUIText(canvasGo.transform, "StatusText", Vector2.zero, TextAnchor.MiddleCenter, 48);
-                statusText.gameObject.SetActive(false);
-            }
-        }
+                GUI.Box(new Rect(Screen.width / 2f - 280f, Screen.height / 2f - 60f, 560f, 120f), "");
+                GUIStyle endStyle = new GUIStyle(GUI.skin.label);
+                endStyle.fontSize = 36;
+                endStyle.fontStyle = FontStyle.Bold;
+                endStyle.alignment = TextAnchor.MiddleCenter;
+                endStyle.normal.textColor = gameWon ? Color.green : Color.red;
 
-        private Text CreateUIText(Transform parent, string name, Vector2 anchorPosition, TextAnchor anchor, int fontSize)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-
-            var rect = go.AddComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = anchorPosition * 100f;
-            rect.sizeDelta = new Vector2(400f, 50f);
-
-            var text = go.AddComponent<Text>();
-            text.alignment = anchor;
-            text.fontSize = fontSize;
-            text.color = Color.white;
-
-            return text;
-        }
-
-        private void UpdateUI()
-        {
-            if (timerText != null)
-            {
-                timerText.text = $"Time: {Mathf.CeilToInt(timer)}s";
-            }
-
-            if (healthText != null && player != null)
-            {
-                healthText.text = $"Health: {player.CurrentHealth}/{player.MaxHealth}";
-            }
-        }
-
-        private void ShowStatus(string message)
-        {
-            if (statusText != null)
-            {
-                statusText.text = message;
-                statusText.color = gameWon ? Color.green : Color.red;
-                statusText.gameObject.SetActive(true);
+                string endMessage = gameWon ? "YOU WIN!\nPress 'R' to Restart" : "GAME OVER!\nPress 'R' to Restart";
+                GUI.Label(new Rect(Screen.width / 2f - 280f, Screen.height / 2f - 60f, 560f, 120f), endMessage, endStyle);
             }
         }
     }

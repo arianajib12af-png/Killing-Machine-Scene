@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace LanternHollow
 {
@@ -19,6 +20,11 @@ namespace LanternHollow
         private SpriteRenderer spriteRenderer;
         private Vector2 aimDirection = Vector2.up;
         private float fireCooldown;
+
+        // Automatic weapon mode switching
+        private bool isRapidFire;
+        private float weaponSwitchTimer;
+        [SerializeField] private Text weaponModeText;
 
         public int MaxHealth => Tuning.PlayerMaxHealth;
         public int CurrentHealth { get; set; }
@@ -52,6 +58,17 @@ namespace LanternHollow
 
             var collider = gameObject.AddComponent<BoxCollider2D>();
             collider.isTrigger = true;
+
+            if (weaponModeText == null)
+            {
+                var canvasGo = new GameObject("WeaponModeCanvas");
+                var canvas = canvasGo.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvasGo.AddComponent<CanvasScaler>();
+                canvasGo.AddComponent<GraphicRaycaster>();
+                weaponModeText = CreateWeaponModeText(canvasGo.transform);
+            }
+            UpdateWeaponModeText();
         }
 
         private void Update()
@@ -61,6 +78,7 @@ namespace LanternHollow
             Move(dt);
             AimAtMouse(dt);
             HandleShooting(dt);
+            UpdateWeaponMode(dt);
         }
 
         private void Move(float dt)
@@ -111,7 +129,7 @@ namespace LanternHollow
                 return;
             }
 
-            fireCooldown = Tuning.FireRate;
+            fireCooldown = isRapidFire ? Tuning.FireRate / Tuning.RapidFireMultiplier : Tuning.FireRate;
             SpawnBullet(aimDirection);
         }
 
@@ -125,6 +143,7 @@ namespace LanternHollow
 
             var renderer = bulletGo.AddComponent<SpriteRenderer>();
             renderer.sprite = CreateWhiteSprite();
+            renderer.color = isRapidFire ? Color.green : Color.yellow;
 
             var bullet = bulletGo.AddComponent<Bullet>();
             bullet.Fire(direction, Tuning.BulletSpeed);
@@ -140,6 +159,46 @@ namespace LanternHollow
                 new Rect(0f, 0f, 1f, 1f),
                 new Vector2(0.5f, 0.5f),
                 1f);
+        }
+
+        // Toggles weapon mode every WeaponSwitchInterval seconds.
+        private void UpdateWeaponMode(float dt)
+        {
+            weaponSwitchTimer -= dt;
+            if (weaponSwitchTimer <= 0f)
+            {
+                weaponSwitchTimer = Tuning.WeaponSwitchInterval;
+                isRapidFire = !isRapidFire;
+                UpdateWeaponModeText();
+            }
+        }
+
+        private void UpdateWeaponModeText()
+        {
+            if (weaponModeText != null)
+            {
+                weaponModeText.text = isRapidFire ? "Weapon: Rapid Fire" : "Weapon: Single Shot";
+            }
+        }
+
+        private Text CreateWeaponModeText(Transform parent)
+        {
+            var go = new GameObject("WeaponModeText");
+            go.transform.SetParent(parent, false);
+
+            var rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(20f, -20f);
+            rect.sizeDelta = new Vector2(500f, 60f);
+
+            var text = go.AddComponent<Text>();
+            text.alignment = TextAnchor.UpperLeft;
+            text.fontSize = 32;
+            text.color = Color.white;
+
+            return text;
         }
     }
 }
