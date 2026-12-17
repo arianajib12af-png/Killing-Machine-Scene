@@ -26,11 +26,11 @@ namespace LanternHollow
             Instance = this;
 
             sfxSource = gameObject.AddComponent<AudioSource>();
-            sfxSource.volume = 0.5f;
+            sfxSource.volume = 0.55f;
 
             bgmSource = gameObject.AddComponent<AudioSource>();
             bgmSource.loop = true;
-            bgmSource.volume = 0.2f;
+            bgmSource.volume = 0.14f;
 
             GenerateClips();
 
@@ -38,59 +38,63 @@ namespace LanternHollow
             bgmSource.Play();
         }
 
-        public void PlaySingleShot() => sfxSource.PlayOneShot(singleShotClip, 0.6f);
+        public void PlaySingleShot() => sfxSource.PlayOneShot(singleShotClip, 0.65f);
         public void PlayRapidShot() => sfxSource.PlayOneShot(rapidShotClip, 0.45f);
-        public void PlayZombieSpawn() => sfxSource.PlayOneShot(zombieSpawnClip, 0.5f);
-        public void PlayZombieDeath() => sfxSource.PlayOneShot(zombieDeathClip, 0.7f);
-        public void PlayPlayerDeath() => sfxSource.PlayOneShot(playerDeathClip, 0.9f);
+        public void PlayZombieSpawn() => sfxSource.PlayOneShot(zombieSpawnClip, 0.35f);
+        public void PlayZombieDeath() => sfxSource.PlayOneShot(zombieDeathClip, 0.65f);
+        public void PlayPlayerDeath() => sfxSource.PlayOneShot(playerDeathClip, 0.85f);
 
         private void GenerateClips()
         {
-            singleShotClip = CreateToneClip("SingleShot", 0.14f, (t, dur) =>
+            // Deep punchy sci-fi rifle shot
+            singleShotClip = CreateToneClip("SingleShot", 0.16f, (t, dur) =>
             {
-                float env = Mathf.Exp(-t * 28f);
-                float freq = Mathf.Lerp(520f, 110f, t / dur);
-                float noise = Random.Range(-0.4f, 0.4f);
-                return (Mathf.Sin(2f * Mathf.PI * freq * t) * 0.7f + noise) * env;
+                float env = Mathf.Exp(-t * 24f);
+                float punch = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(260f, 55f, t / dur) * t);
+                float snap = Random.Range(-0.25f, 0.25f) * Mathf.Exp(-t * 50f);
+                return (punch * 0.85f + snap) * env;
             });
 
-            rapidShotClip = CreateToneClip("RapidShot", 0.08f, (t, dur) =>
+            // Clean soft laser pulse for rapid fire
+            rapidShotClip = CreateToneClip("RapidShot", 0.07f, (t, dur) =>
             {
-                float env = Mathf.Exp(-t * 45f);
-                float freq = Mathf.Lerp(950f, 280f, t / dur);
-                return Mathf.Sign(Mathf.Sin(2f * Mathf.PI * freq * t)) * 0.45f * env;
+                float env = Mathf.Exp(-t * 42f);
+                float freq = Mathf.Lerp(680f, 220f, t / dur);
+                return Mathf.Sin(2f * Mathf.PI * freq * t) * 0.7f * env;
             });
 
-            zombieSpawnClip = CreateToneClip("ZombieSpawn", 0.35f, (t, dur) =>
+            // Subtle low radar/growl cue when enemy spawns
+            zombieSpawnClip = CreateToneClip("ZombieSpawn", 0.22f, (t, dur) =>
             {
                 float env = Mathf.Sin(Mathf.PI * (t / dur));
-                float freq = Mathf.Lerp(95f, 145f, t / dur);
-                return (Mathf.Sin(2f * Mathf.PI * freq * t) + Mathf.Sin(2f * Mathf.PI * (freq * 1.03f) * t)) * 0.35f * env;
+                float freq = Mathf.Lerp(140f, 180f, t / dur);
+                return Mathf.Sin(2f * Mathf.PI * freq * t) * 0.4f * env;
             });
 
-            zombieDeathClip = CreateToneClip("ZombieDeath", 0.3f, (t, dur) =>
+            // Satisfying low pop/impact when zombie dies
+            zombieDeathClip = CreateToneClip("ZombieDeath", 0.24f, (t, dur) =>
+            {
+                float env = Mathf.Exp(-t * 14f);
+                float freq = Mathf.Lerp(170f, 45f, t / dur);
+                float pop = Random.Range(-0.2f, 0.2f) * Mathf.Exp(-t * 30f);
+                return (Mathf.Sin(2f * Mathf.PI * freq * t) * 0.8f + pop) * env;
+            });
+
+            // Dramatic descending power-down on player death
+            playerDeathClip = CreateToneClip("PlayerDeath", 0.8f, (t, dur) =>
             {
                 float env = 1f - (t / dur);
-                float freq = Mathf.Lerp(210f, 55f, t / dur);
-                float crunch = Random.Range(-0.3f, 0.3f);
-                return (Mathf.Sin(2f * Mathf.PI * freq * t) * 0.6f + crunch) * env;
+                float freq = Mathf.Lerp(280f, 48f, t / dur);
+                return Mathf.Sin(2f * Mathf.PI * freq * t) * 0.75f * env;
             });
 
-            playerDeathClip = CreateToneClip("PlayerDeath", 0.75f, (t, dur) =>
-            {
-                float env = 1f - (t / dur);
-                float freq = Mathf.Lerp(320f, 40f, t / dur);
-                return Mathf.Sin(2f * Mathf.PI * freq * t) * 0.8f * env;
-            });
-
-            // Dark sci-fi ambient synth drone (4-second seamless loop)
+            // Soft cinematic heartbeat synth loop (4 seconds)
             bgmClip = CreateToneClip("SciFiBGM", 4.0f, (t, dur) =>
             {
-                float pulse = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * 0.5f * t);
-                float bass = Mathf.Sin(2f * Mathf.PI * 55f * t) * 0.5f;
-                float fifth = Mathf.Sin(2f * Mathf.PI * 82.4f * t) * 0.3f;
-                float sub = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.15f * Mathf.Sin(2f * Mathf.PI * 1.0f * t);
-                return (bass + fifth + sub) * pulse;
+                float beat = Mathf.Exp(-((t % 1.0f) * 4.5f));
+                float pad = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.35f + Mathf.Sin(2f * Mathf.PI * 164.8f * t) * 0.2f;
+                float bass = Mathf.Sin(2f * Mathf.PI * 65.4f * t) * 0.45f * beat;
+                return (pad * 0.4f + bass);
             });
         }
 
