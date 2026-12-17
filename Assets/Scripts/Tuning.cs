@@ -13,5 +13,11 @@ namespace LanternHollow
         public const float PlatformHeight = 0.16f;  // units
         public static readonly float[] PlatformTops = { 0.8f, 1.5f, 0.8f };   // top surface Y
         public static readonly float[] PlatformLefts = { 3.0f, 5.2f, 7.4f };  // left edge X
+
+        // Killing Machine (top-down arena)
+        public const float PlayerSpeed = 6f;        // units per second
+        public const int PlayerMaxHealth = 100;     // hit points
+        public const float BulletSpeed = 15f;       // units per second
+        public const float FireRate = 0.25f;        // seconds between shots
     }
 }
