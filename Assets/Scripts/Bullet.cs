@@ -2,9 +2,6 @@ using UnityEngine;
 
 namespace LanternHollow
 {
-    // A bullet fired by the player. Travels in a straight line at Tuning.BulletSpeed
-    // and destroys itself after its lifetime expires. Deals Tuning.BulletDamage to
-    // the first enemy it touches.
     public class Bullet : MonoBehaviour
     {
         private const float LifeTime = 5f; // seconds
@@ -43,12 +40,31 @@ namespace LanternHollow
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            var enemy = other.gameObject.GetComponent<EnemyAI2D>();
+            // Ignore the player who fired the bullet
+            if (other.GetComponent<PlayerController2D>() != null)
+            {
+                return;
+            }
+
+            // Ignore other bullets
+            if (other.GetComponent<Bullet>() != null)
+            {
+                return;
+            }
+
+            // Damage enemy and destroy bullet
+            var enemy = other.GetComponent<EnemyAI2D>();
             if (enemy != null)
             {
                 enemy.TakeDamage(Damage);
                 Destroy(gameObject);
                 return;
+            }
+
+            // Destroy bullet when hitting solid obstacles like crates
+            if (!other.isTrigger)
+            {
+                Destroy(gameObject);
             }
         }
     }

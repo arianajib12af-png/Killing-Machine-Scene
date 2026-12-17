@@ -39,7 +39,6 @@ namespace LanternHollow
 
         private void Update()
         {
-            // Allow pressing R at any time to restart cleanly
             if (Input.GetKeyDown(KeyCode.R))
             {
                 Restart();
@@ -104,10 +103,19 @@ namespace LanternHollow
         private void SpawnEnemy(Vector2 position)
         {
             var go = new GameObject("Enemy");
-            go.transform.position = position;
+            go.transform.position = new Vector3(position.x, position.y, 0f);
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = enemySprite ?? GetFallbackEnemySprite();
+            if (sr.sprite == null)
+            {
+                Texture2D tex = new Texture2D(32, 32);
+                Color[] cols = new Color[32 * 32];
+                for (int i = 0; i < cols.Length; i++) cols[i] = Color.red;
+                tex.SetPixels(cols);
+                tex.Apply();
+                sr.sprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32f);
+            }
             sr.sortingOrder = 5;
 
             var collider = go.AddComponent<CircleCollider2D>();
@@ -137,13 +145,12 @@ namespace LanternHollow
         private Vector2 GetRandomSpawnPosition()
         {
             var angle = Random.Range(0f, Mathf.PI * 2f);
-            var dist = Random.Range(6f, 9f);
+            var dist = Random.Range(4.5f, 6f);
             return new Vector2(Mathf.Cos(angle) * dist, Mathf.Sin(angle) * dist);
         }
 
         private void OnGUI()
         {
-            // Dark background box for clear readability
             GUI.Box(new Rect(15f, 15f, 340f, 115f), "");
 
             GUIStyle labelStyle = new GUIStyle(GUI.skin.label);
@@ -158,7 +165,8 @@ namespace LanternHollow
             int maxHp = player != null ? player.MaxHealth : 100;
             GUI.Label(new Rect(25f, 55f, 320f, 30f), $"Health: {currentHp}/{maxHp}", labelStyle);
 
-            bool rapid = player != null && player.IsRapidFire;
+            float elapsed = Tuning.SurvivalDuration - timer;
+            bool rapid = Mathf.FloorToInt(elapsed / Tuning.WeaponSwitchInterval) % 2 == 1;
             labelStyle.normal.textColor = rapid ? Color.green : Color.yellow;
             string weaponMode = rapid ? "Weapon: Rapid Fire" : "Weapon: Single Shot";
             GUI.Label(new Rect(25f, 88f, 320f, 30f), weaponMode, labelStyle);

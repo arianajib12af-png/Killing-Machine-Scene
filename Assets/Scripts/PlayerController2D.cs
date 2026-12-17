@@ -3,13 +3,8 @@ using UnityEngine.UI;
 
 namespace LanternHollow
 {
-    // 2D top-down player for the Killing Machine arena.
-    // Moves in 8 directions with WASD/arrows, rotates smoothly to face the mouse
-    // cursor (the sprite faces up/north, so local +Y is forward), and shoots
-    // bullets with the left mouse button. All numbers come from Tuning.cs.
     public class PlayerController2D : MonoBehaviour
     {
-        // The authored sprite faces up/north, so local +Y is the aiming "forward".
         private const float AimForwardOffsetDegrees = -90f;
         private const float RotationSpeedDegreesPerSecond = 360f;
         private const float BulletSpawnOffset = 0.25f;
@@ -18,10 +13,10 @@ namespace LanternHollow
         [SerializeField] private Sprite playerSprite;
 
         private SpriteRenderer spriteRenderer;
+        private Rigidbody2D rb;
         private Vector2 aimDirection = Vector2.up;
         private float fireCooldown;
 
-        // Automatic weapon mode switching
         private bool isRapidFire;
         private float weaponSwitchTimer;
         [SerializeField] private Text weaponModeText;
@@ -37,6 +32,11 @@ namespace LanternHollow
         public void Reset()
         {
             CurrentHealth = MaxHealth;
+            if (rb != null)
+            {
+                rb.position = Vector2.zero;
+                rb.linearVelocity = Vector2.zero;
+            }
             transform.position = Vector3.zero;
         }
 
@@ -54,10 +54,25 @@ namespace LanternHollow
             {
                 spriteRenderer.sprite = playerSprite;
             }
-            // Otherwise keep the sprite already assigned on the SpriteRenderer in the scene.
 
-            var collider = gameObject.AddComponent<BoxCollider2D>();
-            collider.isTrigger = true;
+            // Solid collider so player cannot walk through crates
+            var collider = GetComponent<BoxCollider2D>();
+            if (collider == null)
+            {
+                collider = gameObject.AddComponent<BoxCollider2D>();
+            }
+            collider.isTrigger = false;
+
+            // Dynamic Rigidbody2D with zero gravity for proper 2D top-down collision
+            rb = GetComponent<Rigidbody2D>();
+            if (rb == null)
+            {
+                rb = gameObject.AddComponent<Rigidbody2D>();
+            }
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             if (weaponModeText == null)
             {
@@ -75,25 +90,26 @@ namespace LanternHollow
         {
             float dt = Time.deltaTime;
 
-            Move(dt);
             AimAtMouse(dt);
             HandleShooting(dt);
             UpdateWeaponMode(dt);
         }
 
-        private void Move(float dt)
+        private void FixedUpdate()
         {
             Vector2 input = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
                 Input.GetAxisRaw("Vertical"));
 
-            // Keep diagonal speed equal to axial speed (8-direction movement).
             if (input.sqrMagnitude > 1f)
             {
                 input.Normalize();
             }
 
-            transform.position += (Vector3)(input * Tuning.PlayerSpeed * dt);
+            if (rb != null)
+            {
+                rb.linearVelocity = input * Tuning.PlayerSpeed;
+            }
         }
 
         private void AimAtMouse(float dt)
@@ -112,7 +128,6 @@ namespace LanternHollow
                 aimDirection = toMouse.normalized;
             }
 
-            // local +Y is forward, so rotate from +Y toward the aim direction.
             float targetAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg + AimForwardOffsetDegrees;
             Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
             transform.rotation = Quaternion.RotateTowards(
@@ -161,7 +176,6 @@ namespace LanternHollow
                 1f);
         }
 
-        // Toggles weapon mode every WeaponSwitchInterval seconds.
         private void UpdateWeaponMode(float dt)
         {
             weaponSwitchTimer -= dt;
