@@ -23,6 +23,11 @@ namespace LanternHollow
         public int MaxHealth => Tuning.PlayerMaxHealth;
         public int CurrentHealth { get; private set; }
 
+        public void TakeDamage(int amount)
+        {
+            CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
+        }
+
         private void Awake()
         {
             CurrentHealth = MaxHealth;

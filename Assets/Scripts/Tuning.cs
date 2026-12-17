@@ -19,5 +19,9 @@ namespace LanternHollow
         public const int PlayerMaxHealth = 100;     // hit points
         public const float BulletSpeed = 15f;       // units per second
         public const float FireRate = 0.25f;        // seconds between shots
+
+        // Killing Machine (top-down arena) - cybernetic zombie enemy
+        public const float EnemySpeed = 3.5f;       // units per second
+        public const int EnemyDamage = 20;          // hit points per contact
     }
 }
