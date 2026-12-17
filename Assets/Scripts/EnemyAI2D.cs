@@ -27,7 +27,7 @@ namespace LanternHollow
         // Moves toward targetPosition at Tuning.EnemySpeed, scaled by dt.
         public void ChaseTowards(Vector2 targetPosition, float dt)
         {
-            Vector2 current = transform.position;
+            Vector2 current = (Vector2)transform.position;
             Vector2 toTarget = targetPosition - current;
             if (toTarget.sqrMagnitude <= 0.0001f)
             {
@@ -35,7 +35,7 @@ namespace LanternHollow
             }
 
             Vector2 step = toTarget.normalized * Tuning.EnemySpeed * dt;
-            transform.position = current + (Vector3)step;
+            transform.position = current + step;
         }
 
         private void OnCollisionEnter2D(Collision2D collision)
